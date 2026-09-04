@@ -1,9 +1,9 @@
 package dev.yae.vaultforecast.loot.model;
 
-import net.minecraft.component.ComponentMap;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 import java.rmi.registry.Registry;
 import java.util.ArrayList;
@@ -14,7 +14,7 @@ import java.util.Map;
 
 public record LootDrop(List<LootEntry> items) {
     private static final Comparator<LootEntry> CANONICAL_ORDER = Comparator
-            .comparing((LootEntry entry) -> Registries.ITEM.getId(entry.item()).toString())
+            .comparing((LootEntry entry) -> BuiltInRegistries.ITEM.getKey(entry.item()).toString())
             .thenComparingInt(LootEntry::count)
             .thenComparingInt(entry -> entry.components().hashCode());
 
@@ -36,7 +36,7 @@ public record LootDrop(List<LootEntry> items) {
             if (stack.isEmpty()) {
                 continue;
             }
-            StackKey key = new StackKey(stack.getItem(), stack.getImmutableComponents());
+            StackKey key = new StackKey(stack.getItem(), stack.immutableComponents());
             totals.merge(key, stack.getCount(), Integer::sum);
         }
 
@@ -47,6 +47,6 @@ public record LootDrop(List<LootEntry> items) {
         return new LootDrop(entries);
     }
 
-    private record StackKey(Item item, ComponentMap components) {
+    private record StackKey(Item item, DataComponentMap components) {
     }
 }
